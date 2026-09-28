@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Тест DISC</title>
+<meta name="description" content="Опросник поведенческого стиля DISC: 54 вопроса, подробный отчёт.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 16V2A14 14 0 0 0 2 16z' fill='%23C2412F'/%3E%3Cpath d='M16 16V2a14 14 0 0 1 14 14z' fill='%23B97D06'/%3E%3Cpath d='M16 16h14a14 14 0 0 1-14 14z' fill='%232F8A5B'/%3E%3Cpath d='M16 16v14A14 14 0 0 1 2 16z' fill='%232C5FA3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="disc.css">
+<style>
+.top{position:sticky; top:env(safe-area-inset-top,0px); z-index:5; background:var(--bg); border-bottom:1px solid var(--line)}
+.top-in{max-width:860px; margin:0 auto; padding-inline:16px; padding-block:10px; display:flex; flex-direction:column; gap:8px}
+.top-row{display:flex; justify-content:space-between; gap:12px; font-size:14px; font-weight:600}
+.prog{display:grid; grid-template-columns:repeat(4,1fr); gap:4px}
+.prog span{height:6px; border-radius:3px; background:var(--soft); overflow:hidden; position:relative}
+.prog span i{position:absolute; inset:0 auto 0 0; width:0; border-radius:3px; transition:width .3s}
+.prog span:nth-child(1) i{background:var(--D)} .prog span:nth-child(2) i{background:var(--I)}
+.prog span:nth-child(3) i{background:var(--S)} .prog span:nth-child(4) i{background:var(--C)}
+
+.hero{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:28px; align-items:center}
+@media (max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .map svg{max-width:320px}
+.parts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+@media (max-width:640px){.parts{grid-template-columns:minmax(0,1fr)}}
+.part{border-top:2px solid var(--ink); padding-top:10px; display:flex; flex-direction:column; gap:4px}
+.part b{font-family:var(--display); font-weight:600}
+
+.q{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; gap:14px; scroll-margin-top:90px}
+.q.missing{border-color:var(--D); box-shadow:0 0 0 2px var(--D-soft)}
+.q-num{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; font-weight:600}
+.q-text{font-size:17px; font-weight:500}
+.likert{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px}
+.likert input{position:absolute; opacity:0; pointer-events:none}
+.likert label{display:flex; align-items:center; justify-content:center; min-height:46px; border:1px solid var(--line); border-radius:8px; cursor:pointer; font-weight:600; font-variant-numeric:tabular-nums; background:var(--bg); transition:background .12s, color .12s}
+.likert label:hover{border-color:var(--ink)}
+.likert input:checked + label{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.likert input:focus-visible + label{outline:3px solid var(--C); outline-offset:2px}
+.ends{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); gap:10px}
+.opts{display:flex; flex-direction:column; gap:8px}
+.opt{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg)}
+.opt.most{border-color:var(--S); background:var(--S-soft)}
+.opt.least{border-color:var(--D); background:var(--D-soft)}
+.opt-btns{display:flex; gap:6px}
+.pick{font:inherit; font-size:13px; font-weight:600; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 10px; cursor:pointer; white-space:nowrap}
+.pick[aria-pressed="true"].m{background:var(--S); border-color:var(--S); color:#fff}
+.pick[aria-pressed="true"].l{background:var(--D); border-color:var(--D); color:#fff}
+@media (max-width:520px){.opt{grid-template-columns:minmax(0,1fr)} .opt-btns{justify-content:flex-end}}
+.nav{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:8px}
+.hint{font-size:14px; color:var(--D); font-weight:600}
+.codebox{font-family:var(--mono); font-size:14px; word-break:break-all; background:var(--soft); border-radius:8px; padding:12px 14px; user-select:all}
+.send{border:2px solid var(--ink)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="top" id="top" hidden>
+  <div class="top-in">
+    <div class="top-row"><span id="stepName">Часть 1</span><span id="stepCount" class="muted"></span></div>
+    <div class="prog" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+  </div>
+</div>
+
+<main class="wrap" id="app"></main>
+
+<script src="disc-core.js"></script>
+<script>
+(function(){
+const {ITEMS, SCENARIOS, L4, encode, report, mapSVG, esc} = window.DISC;
+const PER_PAGE = 8, SC_PER_PAGE = 3;
+const LIKERT_PAGES = Math.ceil(ITEMS.length / PER_PAGE);
+const SC_PAGES = Math.ceil(SCENARIOS.length / SC_PER_PAGE);
+const KEY = "disc-draft-v2", RKEY = "disc-result-v2";
+const app = document.getElementById("app");
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} },
+  del(k){ try { localStorage.removeItem(k); } catch(e) {} }
+};
+
+let st = store.get(KEY) || fresh();
+function fresh(){ return {name:"", role:"", likert:Array(ITEMS.length).fill(0), scen:SCENARIOS.map(() => ({most:-1, least:-1})), page:-1, t0:0, p1:0}; }
+function save(){ store.set(KEY, st); }
+
+/* Порядок вариантов в ситуации: сдвиг по номеру, чтобы буквы не шли всегда D-I-S-C */
+const optOrder = i => { const sh = (i * 3 + 1) % 4, o = [0,1,2,3].map(j => (j + sh) % 4); return i % 2 ? o.reverse() : o; };
+
+function progress(){
+  const top = document.getElementById("top");
+  if (st.page < 0 || st.page === "done") { top.hidden = true; return; }
+  top.hidden = false;
+  const doneL = st.likert.filter(v => v > 0).length;
+  const doneS = st.scen.filter(a => a.most >= 0 && a.least >= 0).length;
+  const total = ITEMS.length + SCENARIOS.length, done = doneL + doneS;
+  const segs = document.querySelectorAll(".prog i");
+  segs.forEach((el, i) => { const lo = i / 4, hi = (i + 1) / 4, f = done / total; el.style.width = Math.max(0, Math.min(1, (f - lo) / (hi - lo))) * 100 + "%"; });
+  const inL = st.page < LIKERT_PAGES;
+  document.getElementById("stepName").textContent = inL ? `Часть 1 из 2 · Поведение на работе` : `Часть 2 из 2 · Под давлением`;
+  document.getElementById("stepCount").textContent = `${done} из ${total}`;
+}
+
+function renderStart(){
+  const result = store.get(RKEY);
+  const hasDraft = st.likert.some(v => v > 0);
+  const nAll = ITEMS.length + SCENARIOS.length;
+  app.innerHTML = `
+  <div class="stack" style="gap:30px">
+    <section class="hero">
+      <div class="stack">
+        <span class="eyebrow">Опросник поведенческого стиля</span>
+        <h1>Тест DISC</h1>
+        <p class="lead">Как вы принимаете решения, общаетесь, реагируете на давление и что вас по-настоящему мотивирует. ${nAll} ${plural(nAll, "вопрос", "вопроса", "вопросов")}, около 12–15 минут. Правильных и неправильных ответов нет.</p>
+      </div>
+      <div class="map">${mapSVG([{angle:100, intensity:.62, label:"пример"}])}</div>
+    </section>
+
+    <section class="parts">
+      <div class="part"><b>${ITEMS.length} ${plural(ITEMS.length, "утверждение", "утверждения", "утверждений")}</b><span class="muted">Насколько каждое описывает вас на работе, по шкале от 1 до 5.</span></div>
+      <div class="part"><b>${SCENARIOS.length} ${plural(SCENARIOS.length, "ситуация", "ситуации", "ситуаций")}</b><span class="muted">Что вы скорее всего сделаете под давлением, а что вряд ли.</span></div>
+      <div class="part"><b>Подробный отчёт</b><span class="muted">Стиль, сильные стороны, риски, мотивация, работа с коллегами, план развития.</span></div>
+    </section>
+
+    ${result ? `<div class="card row" style="justify-content:space-between"><span>Вы уже проходили тест: <b>${esc(result.name)}</b>.</span><button class="btn small ghost" id="showRes">Открыть мой отчёт</button></div>` : ""}
+
+    <form class="card stack" id="startForm" novalidate>
+      <label class="field" for="name">Имя и фамилия
+        <input type="text" id="name" autocomplete="name" required value="${esc(st.name)}" placeholder="Например, Анна Смирнова"></label>
+      <label class="field" for="role">Должность или отдел <span class="muted" style="font-weight:400">— по желанию</span>
+        <input type="text" id="role" value="${esc(st.role)}" placeholder="Например, отдел продаж"></label>
+      <p class="fine">Отвечайте о том, как вы обычно ведёте себя на работе, а не о том, как «надо». Первое пришедшее в голову обычно точнее. Прогресс сохраняется в этом браузере, можно прерваться и вернуться. Ответы никуда не отправляются: результат увидите только вы, а руководителю вы сами передадите код в конце.</p>
+      <div class="row">
+        <button class="btn" type="submit">${hasDraft ? "Продолжить" : "Начать тест"}</button>
+        ${hasDraft ? `<button class="btn ghost" type="button" id="restart">Начать заново</button>` : ""}
+      </div>
+      <p class="hint" id="nameHint" hidden>Напишите имя, чтобы руководитель узнал ваш результат.</p>
+    </form>
+  </div>`;
+  document.getElementById("startForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const n = document.getElementById("name").value.trim();
+    if (!n) { document.getElementById("nameHint").hidden = false; document.getElementById("name").focus(); return; }
+    st.name = n; st.role = document.getElementById("role").value.trim();
+    if (!st.t0) st.t0 = Date.now();
+    if (st.page < 0) st.page = firstIncompletePage();
+    save(); go();
+  });
+  const rs = document.getElementById("restart");
+  if (rs) rs.onclick = () => { const n = st.name, r = st.role; st = fresh(); st.name = n; st.role = r; save(); renderStart(); };
+  const sr = document.getElementById("showRes");
+  if (sr) sr.onclick = () => renderResult(result);
+}
+
+function firstIncompletePage(){
+  for (let p = 0; p < LIKERT_PAGES; p++) if (st.likert.slice(p * PER_PAGE, (p + 1) * PER_PAGE).some(v => !v)) return p;
+  for (let p = 0; p < SC_PAGES; p++) if (st.scen.slice(p * SC_PER_PAGE, (p + 1) * SC_PER_PAGE).some(a => a.most < 0 || a.least < 0)) return LIKERT_PAGES + p;
+  return LIKERT_PAGES + SC_PAGES - 1;
+}
+
+function go(){
+  progress();
+  if (st.page < LIKERT_PAGES) renderLikert(st.page); else renderScen(st.page - LIKERT_PAGES);
+  window.scrollTo({top:0});
+}
+
+function renderLikert(p){
+  const from = p * PER_PAGE, to = Math.min(ITEMS.length, from + PER_PAGE);
+  let html = `<div class="stack">`;
+  if (p === 0) html += `<div class="stack" style="gap:6px"><h2>Как вы ведёте себя на работе</h2><p class="muted">1 — совсем не про меня, 5 — точно про меня.</p></div>`;
+  for (let i = from; i < to; i++) {
+    html += `<fieldset class="q" id="q${i}" style="margin:0"><legend class="q-num" style="padding:0">${i + 1} / ${ITEMS.length}</legend>
+      <div class="q-text">${esc(ITEMS[i].text)}</div>
+      <div class="likert">${[1,2,3,4,5].map(v => `<input type="radio" name="i${i}" id="i${i}v${v}" value="${v}" ${st.likert[i] === v ? "checked" : ""}><label for="i${i}v${v}">${v}</label>`).join("")}</div>
+      <div class="ends"><span>совсем не про меня</span><span>точно про меня</span></div></fieldset>`;
+  }
+  html += `<div class="nav"><button class="btn ghost" id="back">Назад</button><button class="btn" id="next">Дальше</button></div><p class="hint" id="hint" hidden></p></div>`;
+  app.innerHTML = html;
+  app.querySelectorAll(".likert input").forEach(inp => inp.addEventListener("change", () => {
+    const i = +inp.name.slice(1); st.likert[i] = +inp.value; save(); progress();
+    document.getElementById("q" + i).classList.remove("missing");
+    const nextQ = document.getElementById("q" + (i + 1));
+    if (nextQ && !st.likert[i + 1] && !matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(() => nextQ.scrollIntoView({behavior:"smooth", block:"center"}), 120);
+  }));
+  document.getElementById("back").onclick = () => { if (p === 0) { st.page = -1; save(); progress(); renderStart(); } else { st.page--; save(); go(); } };
+  document.getElementById("next").onclick = () => {
+    const miss = []; for (let i = from; i < to; i++) if (!st.likert[i]) miss.push(i);
+    if (miss.length) { miss.forEach(i => document.getElementById("q" + i).classList.add("missing")); const h = document.getElementById("hint"); h.hidden = false; h.textContent = `Осталось ответить на ${miss.length} ${plural(miss.length, "утверждение", "утверждения", "утверждений")} на этой странице.`; document.getElementById("q" + miss[0]).scrollIntoView({block:"center"}); return; }
+    st.page++;
+    if (st.page === LIKERT_PAGES && !st.p1) st.p1 = Math.round((Date.now() - st.t0) / 1000);
+    save(); go();
+  };
+}
+
+function renderScen(p){
+  const from = p * SC_PER_PAGE, to = Math.min(SCENARIOS.length, from + SC_PER_PAGE);
+  let html = `<div class="stack">`;
+  if (p === 0) html += `<div class="stack" style="gap:6px"><h2>Под давлением</h2><p class="muted">В каждой ситуации отметьте один вариант, который вы <b>скорее всего</b> выберете, и один, который <b>вряд ли</b>. Подходящих может быть несколько — выберите самый близкий.</p></div>`;
+  for (let i = from; i < to; i++) {
+    const a = st.scen[i];
+    html += `<div class="q" id="s${i}"><span class="q-num">Ситуация ${i + 1} / ${SCENARIOS.length}</span><div class="q-text">${esc(SCENARIOS[i].q)}</div><div class="opts">` +
+      optOrder(i).map(li => { const L = L4[li];
+        return `<div class="opt ${a.most === li ? "most" : a.least === li ? "least" : ""}"><span>${esc(SCENARIOS[i].o[L])}</span>
+          <span class="opt-btns"><button type="button" class="pick m" data-i="${i}" data-l="${li}" data-k="most" aria-pressed="${a.most === li}">Скорее всего</button><button type="button" class="pick l" data-i="${i}" data-l="${li}" data-k="least" aria-pressed="${a.least === li}">Вряд ли</button></span></div>`; }).join("") +
+      `</div></div>`;
+  }
+  const last = p === SC_PAGES - 1;
+  html += `<div class="nav"><button class="btn ghost" id="back">Назад</button><button class="btn" id="next">${last ? "Получить результат" : "Дальше"}</button></div><p class="hint" id="hint" hidden></p></div>`;
+  app.innerHTML = html;
+  app.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, li = +b.dataset.l, k = b.dataset.k, other = k === "most" ? "least" : "most";
+    st.scen[i][k] = st.scen[i][k] === li ? -1 : li;
+    if (st.scen[i][other] === li) st.scen[i][other] = -1;
+    save(); progress();
+    const y = window.scrollY; renderScen(p); window.scrollTo({top:y});
+    const btn = app.querySelector(`.pick[data-i="${i}"][data-l="${li}"][data-k="${k}"]`); if (btn) btn.focus({preventScroll:true});
+  });
+  document.getElementById("back").onclick = () => { st.page--; save(); go(); };
+  document.getElementById("next").onclick = () => {
+    const miss = []; for (let i = from; i < to; i++) if (st.scen[i].most < 0 || st.scen[i].least < 0) miss.push(i);
+    if (miss.length) { miss.forEach(i => document.getElementById("s" + i).classList.add("missing")); const h = document.getElementById("hint"); h.hidden = false; h.textContent = "В каждой ситуации нужно отметить и «скорее всего», и «вряд ли»."; document.getElementById("s" + miss[0]).scrollIntoView({block:"center"}); return; }
+    if (!last) { st.page++; save(); go(); return; }
+    finish();
+  };
+}
+
+function plural(n, a, b, c){ const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; }
+
+function finish(){
+  const d = new Date();
+  const rec = {name:st.name, role:st.role, likert:st.likert.slice(), scen:st.scen.map(a => ({...a})),
+    date:`${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`,
+    p1:st.p1, total:Math.round((Date.now() - st.t0) / 1000)};
+  rec.code = encode(rec);
+  store.set(RKEY, rec);
+  store.del(KEY); st = fresh(); st.name = rec.name; st.role = rec.role; st.page = "done";
+  renderResult(rec);
+}
+
+function renderResult(rec){
+  st.page = "done"; progress();
+  if (!rec.code) rec.code = encode(rec);
+  app.innerHTML = `<div class="stack" style="gap:28px">
+    ${report(rec)}
+    <section class="card send stack" id="send">
+      <h2>Отправьте код руководителю</h2>
+      <p>Скопируйте код целиком и пришлите его в мессенджере или по почте. По коду руководитель увидит тот же отчёт и ваше место на карте команды. Сами ответы в коде зашифрованы, но не засекречены — отправляйте его только тому, кому доверяете.</p>
+      <div class="codebox" id="code">${esc(rec.code)}</div>
+      <div class="row"><button class="btn" id="copy">Скопировать код</button><span class="fine" id="copied" role="status"></span></div>
+    </section>
+    <section class="row">
+      <button class="btn ghost" id="dl">Сохранить отчёт файлом</button>
+      <button class="btn ghost" id="again">Пройти тест заново</button>
+    </section>
+  </div>`;
+  window.scrollTo({top:0});
+  document.getElementById("copy").onclick = async () => {
+    const out = document.getElementById("copied");
+    try { await navigator.clipboard.writeText(rec.code); out.textContent = "Код скопирован."; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); out.textContent = "Код выделен — нажмите Ctrl+C (на телефоне — «Копировать»)."; }
+  };
+  document.getElementById("again").onclick = () => { st = fresh(); st.name = rec.name; st.role = rec.role; save(); renderStart(); };
+  document.getElementById("dl").onclick = () => download(rec);
+}
+
+async function download(rec){
+  let css = "";
+  try { css = await (await fetch("disc.css")).text(); } catch (e) {}
+  const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DISC — ${esc(rec.name)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap"><style>${css}</style></head><body><main class="wrap">${report(rec)}<p class="fine" style="margin-top:24px">Код результата: ${esc(rec.code)}</p></main></body></html>`;
+  const url = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = `DISC — ${rec.name}.html`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+if (st.page === "done") st.page = -1;
+if (st.page >= 0) go();
+else renderStart();
+})();
+</script>
+</body>
+</html>
