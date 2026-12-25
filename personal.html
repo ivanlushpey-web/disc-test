@@ -857,19 +857,17 @@ function renderStart(){
 
     <form class="card stack" id="startForm" novalidate>
       <label class="field" for="name">Имя и фамилия
-        <input type="text" id="name" autocomplete="name" required value="${esc(st.name)}" placeholder="Например, Анна Смирнова"></label>
-      <p class="fine">Отвечайте о том, как вы обычно ведёте себя на работе, а не о том, как «надо». Первое пришедшее в голову обычно точнее. Прогресс и результат сохраняются в этом браузере. После прохождения можно скачать личный отчёт.</p>
+        <input type="text" id="name" autocomplete="given-name" value="${esc(st.name)}" placeholder="Например, Анна"></label>
+      <p class="fine">Отвечайте так, как обычно поступаете и чувствуете себя в повседневной жизни. Здесь нет правильных или неправильных ответов. Выбирайте то, что первым кажется наиболее точным. Прогресс и результат сохраняются в этом браузере. В конце можно посмотреть подробный отчёт и скачать его.</p>
       <div class="row">
         <button class="btn" type="submit">${hasDraft ? "Продолжить" : "Начать тест"}</button>
         ${hasDraft ? `<button class="btn ghost" type="button" id="restart">Начать заново</button>` : ""}
       </div>
-      <p class="hint" id="nameHint" hidden>Введите имя для личного отчёта.</p>
     </form>
   </div>`;
   document.getElementById("startForm").addEventListener("submit", e => {
     e.preventDefault();
     const n = document.getElementById("name").value.trim();
-    if (!n) { document.getElementById("nameHint").hidden = false; document.getElementById("name").focus(); return; }
     st.name = n; st.role = "";
     if (!st.t0) st.t0 = Date.now();
     if (st.page < 0) st.page = firstIncompletePage();
