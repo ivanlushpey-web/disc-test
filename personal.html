@@ -858,8 +858,6 @@ function renderStart(){
     <form class="card stack" id="startForm" novalidate>
       <label class="field" for="name">Имя и фамилия
         <input type="text" id="name" autocomplete="name" required value="${esc(st.name)}" placeholder="Например, Анна Смирнова"></label>
-      <label class="field" for="role">Должность или отдел <span class="muted" style="font-weight:400">— по желанию</span>
-        <input type="text" id="role" value="${esc(st.role)}" placeholder="Например, отдел продаж"></label>
       <p class="fine">Отвечайте о том, как вы обычно ведёте себя на работе, а не о том, как «надо». Первое пришедшее в голову обычно точнее. Прогресс и результат сохраняются в этом браузере. После прохождения можно скачать личный отчёт.</p>
       <div class="row">
         <button class="btn" type="submit">${hasDraft ? "Продолжить" : "Начать тест"}</button>
@@ -872,7 +870,7 @@ function renderStart(){
     e.preventDefault();
     const n = document.getElementById("name").value.trim();
     if (!n) { document.getElementById("nameHint").hidden = false; document.getElementById("name").focus(); return; }
-    st.name = n; st.role = document.getElementById("role").value.trim();
+    st.name = n; st.role = "";
     if (!st.t0) st.t0 = Date.now();
     if (st.page < 0) st.page = firstIncompletePage();
     save(); go();
